@@ -73,11 +73,12 @@ void ReadConfig(bool startup) {
         g_cfg.log = GetPrivateProfileIntA("LAN", "Log", 1, ini) != 0;
         GetPrivateProfileStringA("LAN", "BindIP", "", g_cfg.bindIp, sizeof(g_cfg.bindIp), ini);
         scc::Trim(g_cfg.bindIp);
+        // Start-up only: a buffer set on a bound socket can't be undone, so all sockets get the same.
+        int kb = (int)GetPrivateProfileIntA("LAN", "RecvBufferKB", 256, ini);
+        g_cfg.recvBufKB = kb < 0 ? 0 : kb > 4096 ? 4096 : kb;
     }
     g_cfg.allAdapters = GetPrivateProfileIntA("LAN", "AllAdapters", 1, ini) != 0;
     g_cfg.fixHost = GetPrivateProfileIntA("LAN", "FixHostAddress", 1, ini) != 0;
-    int kb = (int)GetPrivateProfileIntA("LAN", "RecvBufferKB", 256, ini);
-    g_cfg.recvBufKB = kb < 0 ? 0 : kb > 4096 ? 4096 : kb;
 }
 
 const char* Ip(DWORD ip, char* b) {  // network order
@@ -798,12 +799,11 @@ void InstallNetwork() {
 
 }  // namespace
 
-// Re-reads the keys that can change while the game runs (AllAdapters, FixHostAddress, RecvBufferKB).
+// Re-reads the keys that can change while the game runs (AllAdapters, FixHostAddress).
 extern "C" __declspec(dllexport) int __cdecl ConvictionReload() {
     if (!g_installed) return 1;
     ReadConfig(false);
-    Log("Settings reloaded: AllAdapters=%d FixHostAddress=%d RecvBufferKB=%d", (int)g_cfg.allAdapters, (int)g_cfg.fixHost,
-        (int)g_cfg.recvBufKB);
+    Log("Settings reloaded: AllAdapters=%d FixHostAddress=%d", (int)g_cfg.allAdapters, (int)g_cfg.fixHost);
     return 1;
 }
 
