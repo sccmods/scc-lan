@@ -1,7 +1,7 @@
 // ConvictionLAN - LAN co-op without Ubisoft's servers (Conviction_game.exe 1.04).
 //
-// Only what this PC receives changes; packets sent stay vanilla, so peers on vanilla + Fusion Fix,
-// scc-lan-fix or this mod still interoperate.
+// Only what this PC receives changes; packets sent stay vanilla, so peers on vanilla, another LAN fix
+// or this mod still interoperate.
 //
 //   Config server   push "gconnect.ubi.com" at 0xC1382D/0xC13916 -> "127.0.0.1" (no DNS), and exe IAT
 //                   connect: TCP port 3074 -> 127.0.0.1:<ephemeral>, served by a thread started on the
@@ -17,7 +17,7 @@
 //                   0xBC42DA: [edi+24h] == 0 -> *[esp+20h] = 0, return 0.
 //   AgoraLog        Os::Log 0xC1239A entry hook; level getter 0xC1244F -> 0 (log everything).
 // Our call-site hooks call through the exe IAT at call time, so Conviction.Sync's sendto hook still sees
-// the traffic. Fusion Fix or a network systemdetection.dll (scc-lan-fix) -> networking hooks stay off.
+// the traffic. Another LAN fix installed (scc::DoneByOther) -> networking hooks stay off.
 
 #define WIN32_LEAN_AND_MEAN
 #define SCC_LOG_LOCK
@@ -88,33 +88,21 @@ const char* Ip(DWORD ip, char* b) {  // network order
 }
 
 // ---------------------------------------------------------------------------------------------
-// Third-party detection
+// Other LAN fixes
 // ---------------------------------------------------------------------------------------------
-HMODULE OwnerOf(const void* p) {
-    HMODULE m = nullptr;
-    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                       static_cast<LPCSTR>(p), &m);
-    return m;
-}
-
-// Runtime check, at most every 2 s: Fusion Fix loaded late, or the game's systemdetection.dll owns one of
-// the exe's socket imports (scc-lan-fix hooks them once the game loads it).
+// Runtime check, at most every 2 s: another LAN fix loaded late or took over one of the exe's socket
+// imports (scc::LanNetworkTakenNow).
 bool Yielding() {
     if (g_yield) return true;
     static DWORD last = 0;
     DWORD now = GetTickCount();
     if (last && now - last < 2000) return false;
     last = now;
-    const char* who = nullptr;
-    if (GetModuleHandleA("SplinterCellConviction.FusionFix.asi")) who = "Fusion Fix was loaded";
-    if (HMODULE sd = GetModuleHandleA("systemdetection.dll")) {
-        static const DWORD kSlots[] = {IAT_recvfrom, IAT_sendto, IAT_connect, IAT_bind, IAT_WSARecvFrom};
-        for (DWORD s : kSlots)
-            if (OwnerOf(*reinterpret_cast<void**>(s)) == sd) who = "systemdetection.dll hooks the game's sockets (scc-lan-fix)";
-    }
+    static const DWORD kSlots[] = {IAT_recvfrom, IAT_sendto, IAT_connect, IAT_bind, IAT_WSARecvFrom};
+    const char* who = scc::LanNetworkTakenNow(kSlots, 5);
     if (!who) return false;
     g_yield = true;
-    Log("%s: ConvictionLAN steps aside from now on. Remove one of the two LAN fixes.", who);
+    Log("%s took over the game's sockets: ConvictionLAN steps aside from now on. Remove one of the two LAN fixes.", who);
     return true;
 }
 
@@ -848,17 +836,15 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
                        reinterpret_cast<LPCSTR>(&ConvictionReload), &pin);
 
-    char why[96];
-    int sd = scc::SystemDetectionReplaced(why, sizeof(why));
-    bool fusion = scc::FusionFixPresent();
-    if (fusion) Log("Fusion Fix found: its LAN code is used; ConvictionLAN networking off. Remove one of the two LAN fixes.");
-    if (sd == 2)
-        Log("scc-lan-fix found (systemdetection.dll: %s): its LAN code is used; ConvictionLAN networking off. "
-            "Remove one of the two LAN fixes.",
-            why);
-    else if (sd == 1)
-        Log("systemdetection.dll is not the game's own (%s) but doesn't look like a LAN fix", why);
-    g_yield = fusion || sd == 2;
+    const char* other = scc::DoneByOther(scc::Job::LanNetwork);
+    if (other) {
+        Log("%s found: its LAN code is used; ConvictionLAN networking off. Remove one of the two LAN fixes.", other);
+    } else {
+        char why[96];
+        if (scc::SystemDetectionReplaced(why, sizeof(why)) == 1)
+            Log("systemdetection.dll is not the game's own (%s) but doesn't look like a LAN fix", why);
+    }
+    g_yield = other != nullptr;
 
     if (g_cfg.crashFixes) InstallCrashFixes();
     if (!g_yield) {
