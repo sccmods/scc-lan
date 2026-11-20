@@ -1,0 +1,268 @@
+# ConvictionLAN: the INI's ;@ text in every language the mod manager offers. UTF-8.
+# One group per English text (en=...), then each language. check-ini lists what is missing.
+
+en=LAN CO-OP
+fr=COOP EN LAN
+it=CO-OP LAN
+de=LAN-KOOP
+es=COOPERATIVO LAN
+nb=LAN-CO-OP
+nl=LAN-COÖP
+sv=LAN-CO-OP
+da=LAN-CO-OP
+ru=КООПЕРАТИВ ПО LAN
+uk=LAN-КООПЕРАТИВ
+zh=局域网合作
+ar=تعاوني LAN
+
+en=LAN co-op without Ubisoft's servers, on a home network or ZeroTier.
+fr=Coop en LAN sans les serveurs d'Ubisoft, sur un réseau local ou ZeroTier.
+it=Co-op in LAN senza i server Ubisoft, su rete domestica o ZeroTier.
+de=LAN-Koop ohne Ubisoft-Server, im Heimnetz oder über ZeroTier.
+es=Cooperativo LAN sin los servidores de Ubisoft, en una red doméstica o ZeroTier.
+nb=LAN-co-op uten Ubisofts servere, på et hjemmenettverk eller ZeroTier.
+nl=LAN-coöp zonder de servers van Ubisoft, op een thuisnetwerk of ZeroTier.
+sv=LAN-co-op utan Ubisofts servrar, i ett hemnätverk eller via ZeroTier.
+da=LAN-co-op uden Ubisofts servere, på et hjemmenetværk eller ZeroTier.
+ru=Кооператив по LAN без серверов Ubisoft, в домашней сети или через ZeroTier.
+uk=Кооператив по LAN без серверів Ubisoft, у домашній мережі чи через ZeroTier.
+zh=无需 Ubisoft 服务器，通过家庭网络或 ZeroTier 进行局域网合作。
+ar=لعب تعاوني عبر LAN دون خوادم Ubisoft، على شبكة منزلية أو ZeroTier.
+
+en=ENABLE
+fr=ACTIVER
+it=ATTIVA
+de=AKTIVIEREN
+es=ACTIVAR
+nb=AKTIVER
+nl=INSCHAKELEN
+sv=AKTIVERA
+da=AKTIVÉR
+ru=ВКЛЮЧИТЬ
+uk=УВІМКНУТИ
+zh=启用
+ar=تفعيل
+
+en=Turns this mod's effect on.
+fr=Active l'effet de ce mod.
+it=Attiva l'effetto di questa mod.
+de=Schaltet die Mod ein.
+es=Activa el efecto de este mod.
+nb=Slår på effekten av modden.
+nl=Schakelt het effect van deze mod in.
+sv=Slår på moddens effekt.
+da=Slår moddens effekt til.
+ru=Включает эффект этого мода.
+uk=Вмикає дію цього моду.
+zh=开启此模组的效果。
+ar=يشغل تأثير هذا التعديل.
+
+en=OFFLINE LAN MENU
+fr=MENU LAN HORS LIGNE
+it=MENU LAN OFFLINE
+de=OFFLINE-LAN-MENÜ
+es=MENÚ LAN SIN CONEXIÓN
+nb=FRAKOBLET LAN-MENY
+nl=OFFLINE LAN-MENU
+sv=OFFLINE-LAN-MENY
+da=OFFLINE LAN-MENU
+ru=МЕНЮ LAN БЕЗ СЕРВЕРОВ
+uk=ОФЛАЙН-МЕНЮ LAN
+zh=离线局域网菜单
+ar=قائمة LAN دون اتصال
+
+en=The LAN menu opens without Ubisoft's servers.
+fr=Le menu RÉSEAU LOCAL s'ouvre sans les serveurs d'Ubisoft.
+it=Il menu RETE LOCALE si apre senza i server Ubisoft.
+de=Das LAN-Menü öffnet sich ohne Ubisoft-Server.
+es=El menú RED LOCAL se abre sin los servidores de Ubisoft.
+nb=LAN-menyen åpnes uten Ubisofts servere.
+nl=Het LAN-menu opent zonder de servers van Ubisoft.
+sv=LAN-menyn öppnas utan Ubisofts servrar.
+da=LAN-menuen åbnes uden Ubisofts servere.
+ru=Меню LAN открывается без серверов Ubisoft.
+uk=Меню LAN відкривається без серверів Ubisoft.
+zh=无需 Ubisoft 服务器即可打开局域网菜单。
+ar=تفتح قائمة LAN دون خوادم Ubisoft.
+
+en=NETWORK ADDRESS
+fr=ADRESSE RÉSEAU
+it=INDIRIZZO DI RETE
+de=NETZWERKADRESSE
+es=DIRECCIÓN DE RED
+nb=NETTVERKSADRESSE
+nl=NETWERKADRES
+sv=NÄTVERKSADRESS
+da=NETVÆRKSADRESSE
+ru=СЕТЕВОЙ АДРЕС
+uk=МЕРЕЖЕВА АДРЕСА
+zh=网络地址
+ar=عنوان الشبكة
+
+en=Blank = automatic (ZeroTier first). Or this PC's address on the shared network.
+fr=Vide = automatique (ZeroTier d'abord). Sinon, l'adresse de ce PC sur le réseau partagé.
+it=Vuoto = automatico (prima ZeroTier). Oppure l'indirizzo di questo PC sulla rete condivisa.
+de=Leer = automatisch (ZeroTier zuerst). Oder die Adresse dieses PCs im gemeinsamen Netzwerk.
+es=Vacío = automático (primero ZeroTier). O la dirección de este PC en la red compartida.
+nb=Tom = automatisk (ZeroTier først). Eller denne PC-ens adresse på det delte nettverket.
+nl=Leeg = automatisch (ZeroTier eerst). Of het adres van deze pc op het gedeelde netwerk.
+sv=Tomt = automatiskt (ZeroTier först). Eller den här datorns adress i det delade nätverket.
+da=Tom = automatisk (ZeroTier først). Eller denne pc's adresse på det fælles netværk.
+ru=Пусто = автоматически (сначала ZeroTier). Или адрес этого ПК в общей сети.
+uk=Порожньо = автоматично (спершу ZeroTier). Або адреса цього ПК у спільній мережі.
+zh=留空 = 自动（优先 ZeroTier）。或填写本机在共享网络中的地址。
+ar=فارغ = تلقائي (ZeroTier أولا). أو عنوان هذا الجهاز على الشبكة المشتركة.
+
+en=SEARCH ALL ADAPTERS
+fr=TOUTES LES CARTES RÉSEAU
+it=CERCA SU TUTTE LE SCHEDE
+de=ALLE ADAPTER DURCHSUCHEN
+es=BUSCAR EN TODOS LOS ADAPTADORES
+nb=SØK PÅ ALLE ADAPTERE
+nl=ALLE ADAPTERS DOORZOEKEN
+sv=SÖK PÅ ALLA NÄTVERKSKORT
+da=SØG PÅ ALLE ADAPTERE
+ru=ПОИСК НА ВСЕХ АДАПТЕРАХ
+uk=ШУКАТИ НА ВСІХ АДАПТЕРАХ
+zh=搜索所有网卡
+ar=البحث في كل المحولات
+
+en=Look for games on every network adapter.
+fr=Cherche des parties sur chaque carte réseau.
+it=Cerca partite su ogni scheda di rete.
+de=Auf jedem Netzwerkadapter nach Spielen suchen.
+es=Busca partidas en todos los adaptadores de red.
+nb=Se etter spill på alle nettverksadaptere.
+nl=Zoek naar games op elke netwerkadapter.
+sv=Leta efter spel på alla nätverkskort.
+da=Søg efter spil på alle netværksadaptere.
+ru=Искать игры на всех сетевых адаптерах.
+uk=Шукати ігри на кожному мережевому адаптері.
+zh=在每块网卡上搜索游戏。
+ar=البحث عن الألعاب على كل محولات الشبكة.
+
+en=FIX HOST ADDRESS
+fr=CORRIGER ADRESSE HÔTE
+it=CORREGGI INDIRIZZO HOST
+de=HOST-ADRESSE KORRIGIEREN
+es=CORREGIR IP DEL ANFITRIÓN
+nb=FIKS VERTSADRESSE
+nl=HOSTADRES CORRIGEREN
+sv=RÄTTA VÄRDENS ADRESS
+da=RET VÆRTSADRESSE
+ru=ИСПРАВЛЯТЬ АДРЕС ХОСТА
+uk=ВИПРАВЛЯТИ АДРЕСУ ХОСТА
+zh=修正房主地址
+ar=تصحيح عنوان المضيف
+
+en=Join the host at the address that answered.
+fr=Rejoint l'hôte à l'adresse qui a répondu.
+it=Si collega all'host dall'indirizzo che ha risposto.
+de=Dem Host unter der Adresse beitreten, die geantwortet hat.
+es=Se une al anfitrión en la dirección que respondió.
+nb=Koble til verten på adressen som svarte.
+nl=Verbind met de host op het adres dat antwoordde.
+sv=Anslut till värden på adressen som svarade.
+da=Opret forbindelse til værten på den adresse, der svarede.
+ru=Подключаться к хосту по адресу, с которого пришел ответ.
+uk=Підключатися до хоста за адресою, яка відповіла.
+zh=通过实际应答的地址加入房主。
+ar=الانضمام إلى المضيف على العنوان الذي استجاب.
+
+en=RECEIVE BUFFER
+fr=TAMPON DE RÉCEPTION
+it=BUFFER DI RICEZIONE
+de=EMPFANGSPUFFER
+es=BÚFER DE RECEPCIÓN
+nb=MOTTAKSBUFFER
+nl=ONTVANGSTBUFFER
+sv=MOTTAGNINGSBUFFERT
+da=MODTAGEBUFFER
+ru=БУФЕР ПРИЕМА
+uk=БУФЕР ПРИЙОМУ
+zh=接收缓冲区
+ar=مخزن الاستقبال المؤقت
+
+en=GAME DEFAULT
+fr=PAR DÉFAUT
+it=PREDEFINITO
+de=SPIELSTANDARD
+es=DEL JUEGO
+nb=SPILLETS STANDARD
+nl=GAMESTANDAARD
+sv=SPELETS STANDARD
+da=SPILLETS STANDARD
+ru=КАК В ИГРЕ
+uk=ЯК У ГРІ
+zh=游戏默认
+ar=افتراضي اللعبة
+
+en=Bigger = fewer lost packets.
+fr=Plus grand = moins de paquets perdus.
+it=Più grande = meno pacchetti persi.
+de=Größer = weniger verlorene Pakete.
+es=Más grande = menos paquetes perdidos.
+nb=Større = færre tapte pakker.
+nl=Groter = minder verloren pakketten.
+sv=Större = färre förlorade paket.
+da=Større = færre tabte pakker.
+ru=Больше = меньше потерянных пакетов.
+uk=Більше = менше втрачених пакетів.
+zh=越大 = 丢包越少。
+ar=أكبر = حزم مفقودة أقل.
+
+en=CRASH FIXES
+fr=CORRECTIFS PLANTAGE
+it=CORREZIONI CRASH
+de=ABSTURZ-FIXES
+es=ARREGLOS DE FALLOS
+nb=KRASJFIKSER
+nl=CRASHFIXES
+sv=KRASCHFIXAR
+da=NEDBRUDSRETTELSER
+ru=ИСПРАВЛЕНИЯ СБОЕВ
+uk=ВИПРАВЛЕННЯ ЗБОЇВ
+zh=崩溃修复
+ar=إصلاحات التعطل
+
+en=Fixes two co-op crashes.
+fr=Corrige deux plantages en coop.
+it=Corregge due crash in co-op.
+de=Behebt zwei Koop-Abstürze.
+es=Corrige dos fallos del cooperativo.
+nb=Fikser to krasj i co-op.
+nl=Verhelpt twee coöp-crashes.
+sv=Åtgärdar två co-op-krascher.
+da=Retter to co-op-nedbrud.
+ru=Исправляет два сбоя в кооперативе.
+uk=Виправляє два збої в кооперативі.
+zh=修复两处合作崩溃。
+ar=يصلح تعطلين في التعاوني.
+
+en=GAME NETWORK LOG
+fr=JOURNAL RÉSEAU DU JEU
+it=LOG DI RETE DEL GIOCO
+de=NETZWERK-LOG DES SPIELS
+es=REGISTRO DE RED DEL JUEGO
+nb=SPILLETS NETTVERKSLOGG
+nl=NETWERKLOG GAME
+sv=SPELETS NÄTVERKSLOGG
+da=SPILLETS NETVÆRKSLOG
+ru=ЖУРНАЛ СЕТИ ИГРЫ
+uk=МЕРЕЖЕВИЙ ЖУРНАЛ ГРИ
+zh=游戏网络日志
+ar=سجل شبكة اللعبة
+
+en=Log the game's own network messages.
+fr=Consigne les messages réseau du jeu.
+it=Registra i messaggi di rete del gioco.
+de=Die Netzwerkmeldungen des Spiels protokollieren.
+es=Registra los mensajes de red del propio juego.
+nb=Logg spillets egne nettverksmeldinger.
+nl=Log de eigen netwerkberichten van de game.
+sv=Logga spelets egna nätverksmeddelanden.
+da=Log spillets egne netværksbeskeder.
+ru=Записывать собственные сетевые сообщения игры.
+uk=Записувати власні мережеві повідомлення гри.
+zh=记录游戏自身的网络消息。
+ar=تسجيل رسائل الشبكة الخاصة باللعبة.
