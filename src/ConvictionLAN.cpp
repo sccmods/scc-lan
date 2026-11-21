@@ -1,4 +1,6 @@
-// ConvictionLAN - LAN co-op without Ubisoft's servers (Conviction_game.exe 1.04).
+// ConvictionLAN - LAN co-op without Ubisoft's servers (Conviction_game.exe 1.04: retail, or the
+// Ubisoft Connect 2015 rebuild; addresses below are retail, the Ubisoft Connect ones are in
+// UseUbiAddresses; any other exe is left alone).
 //
 // Only what this PC receives changes; packets sent stay vanilla, so peers on vanilla, another LAN fix
 // or this mod still interoperate.
@@ -41,16 +43,33 @@ void __cdecl NoteNullState();
 
 namespace {
 
-constexpr DWORD kTimestamp = 0x4BF6EA5E, kImageSize = 0x1121000;
-constexpr DWORD IAT_bind = 0xF29A70, IAT_connect = 0xF29AC0, IAT_recvfrom = 0xF29AD8, IAT_sendto = 0xF29ADC,
-                IAT_closesocket = 0xF29AF4, IAT_WSARecvFrom = 0xF29AB4;
-constexpr DWORD VA_HostPush1 = 0xC1382D, VA_HostPush2 = 0xC13916, VA_HostStr = 0x11780F8;
-constexpr DWORD VA_Recv = 0xE88C1D, VA_Bcast = 0xE88CB1;
-constexpr DWORD VA_RecvCall = 0xBFC9AC, FN_Recv = 0xBFC553;
-constexpr DWORD VA_DeserCall = 0xBFB8C6, FN_Deser = 0xBF9FE2;
-constexpr DWORD VA_DSound = 0xB4ED7E, VA_NullState = 0xBC42DA;
-constexpr DWORD FN_OsLog = 0xC1239A, FN_LogLevel = 0xC1244F;
+// Retail values; UseUbiAddresses switches them for Ubisoft Connect 2015 (same code shapes and anchors).
+DWORD IAT_bind = 0xF29A70, IAT_connect = 0xF29AC0, IAT_recvfrom = 0xF29AD8, IAT_sendto = 0xF29ADC,
+      IAT_closesocket = 0xF29AF4, IAT_WSARecvFrom = 0xF29AB4;
+DWORD VA_HostPush1 = 0xC1382D, VA_HostPush2 = 0xC13916, VA_HostStr = 0x11780F8;
+const char* SIG_HostPush1 = "68 F8 80 17 01 8D 4D E0 E8 ? ? ? ? C7 45 ? ? ? ? ? E8";
+const char* SIG_HostPush2 = "68 F8 80 17 01 8B CE E8 ? ? ? ? 68 ? ? ? ? 8B CE E8 ? ? ? ? 8B C6";
+DWORD VA_Recv = 0xE88C1D, VA_Bcast = 0xE88CB1;
+DWORD VA_RecvCall = 0xBFC9AC, FN_Recv = 0xBFC553;
+DWORD VA_DeserCall = 0xBFB8C6, FN_Deser = 0xBF9FE2;
+DWORD VA_DSound = 0xB4ED7E, VA_NullState = 0xBC42DA;
+DWORD FN_OsLog = 0xC1239A, FN_LogLevel = 0xC1244F;
 constexpr u_short kConfigPort = 3074, kLanPort = 46000, kGamePort = 9103;
+
+void UseUbiAddresses() {
+    IAT_bind = 0xF29A70, IAT_connect = 0xF29AD0, IAT_recvfrom = 0xF29ABC, IAT_sendto = 0xF29AC0;
+    IAT_closesocket = 0xF29AE8, IAT_WSARecvFrom = 0xF29AB4;
+    VA_HostPush1 = 0xC13A42, VA_HostPush2 = 0xC13B2B, VA_HostStr = 0x1178248;
+    SIG_HostPush1 = "68 48 82 17 01 8D 4D E0 E8 ? ? ? ? C7 45 ? ? ? ? ? E8";
+    SIG_HostPush2 = "68 48 82 17 01 8B CE E8 ? ? ? ? 68 ? ? ? ? 8B CE E8 ? ? ? ? 8B C6";
+    VA_Recv = 0xE87EDD, VA_Bcast = 0xE87F71;
+    VA_RecvCall = 0xBFCC3B, FN_Recv = 0xBFC7E2;
+    VA_DeserCall = 0xBFBBF4, FN_Deser = 0xBFA21C;
+    VA_DSound = 0xB4F29E, VA_NullState = 0xBC491A;
+    FN_OsLog = 0xC1259D, FN_LogLevel = 0xC12652;
+    g_dsCont = 0xB4F2A4;
+    g_ncCont = 0xBC491F;
+}
 
 struct Config {
     bool enabled = true, configServer = true, crashFixes = true, agoraLog = false, log = true;
@@ -99,7 +118,7 @@ bool Yielding() {
     DWORD now = GetTickCount();
     if (last && now - last < 2000) return false;
     last = now;
-    static const DWORD kSlots[] = {IAT_recvfrom, IAT_sendto, IAT_connect, IAT_bind, IAT_WSARecvFrom};
+    const DWORD kSlots[] = {IAT_recvfrom, IAT_sendto, IAT_connect, IAT_bind, IAT_WSARecvFrom};
     const char* who = scc::LanNetworkTakenNow(kSlots, 5);
     if (!who) return false;
     g_yield = true;
@@ -735,7 +754,7 @@ __declspec(naked) void Stub_NullState() {
 volatile LONG g_nullHits = 0;
 void __cdecl NoteNullState() {
     LONG n = InterlockedIncrement(&g_nullHits);
-    if (n <= 5 || n % 100 == 0) Log("Null state pointer at 0xBC42DA caught (%ld so far)", n);
+    if (n <= 5 || n % 100 == 0) Log("Null state pointer at 0x%08lX caught (%ld so far)", VA_NullState, n);
 }
 
 namespace {
@@ -750,7 +769,7 @@ void InstallCrashFixes() {
         PutJump(VA_NullState, 0xE9, reinterpret_cast<void*>(&Stub_NullState), 5))
         Log("Crash fix: null check at 0x%08lX", VA_NullState);
     else
-        Log("Crash fix: 0xBC42DA bytes differ; not applied");
+        Log("Crash fix: 0x%08lX bytes differ; not applied", VA_NullState);
 }
 
 void InstallAgoraLog() {
@@ -773,8 +792,7 @@ void InstallAgoraLog() {
 
 void InstallNetwork() {
     if (g_cfg.configServer) {
-        bool a = CheckBytes(VA_HostPush1, "68 F8 80 17 01 8D 4D E0 E8 ? ? ? ? C7 45 ? ? ? ? ? E8") &&
-                 CheckBytes(VA_HostPush2, "68 F8 80 17 01 8B CE E8 ? ? ? ? 68 ? ? ? ? 8B CE E8 ? ? ? ? 8B C6") &&
+        bool a = CheckBytes(VA_HostPush1, SIG_HostPush1) && CheckBytes(VA_HostPush2, SIG_HostPush2) &&
                  !strcmp(reinterpret_cast<const char*>(VA_HostStr), "gconnect.ubi.com");
         DWORD p = reinterpret_cast<DWORD>(kLocalHost);
         if (a && WriteCode(VA_HostPush1 + 1, &p, 4) && WriteCode(VA_HostPush2 + 1, &p, 4))
@@ -827,11 +845,14 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
 
     auto nt = reinterpret_cast<IMAGE_NT_HEADERS*>(reinterpret_cast<BYTE*>(GetModuleHandleA(nullptr)) +
                                                   reinterpret_cast<IMAGE_DOS_HEADER*>(GetModuleHandleA(nullptr))->e_lfanew);
-    if (nt->FileHeader.TimeDateStamp != kTimestamp || nt->OptionalHeader.SizeOfImage != kImageSize) {
-        Log("Not the retail 1.04 exe (timestamp %08lX, size %lX); nothing patched", nt->FileHeader.TimeDateStamp,
+    const int build = reinterpret_cast<DWORD>(GetModuleHandleA(nullptr)) == 0x400000 ? scc::GameBuild() : scc::BUILD_UNKNOWN;
+    if (build == scc::BUILD_UNKNOWN) {
+        Log("Unknown game build (timestamp %08lX, size %lX); nothing patched", nt->FileHeader.TimeDateStamp,
             nt->OptionalHeader.SizeOfImage);
         return TRUE;
     }
+    Log("Game build: %s", scc::BuildName(build));
+    if (build == scc::BUILD_UBI2015) UseUbiAddresses();
     HMODULE pin;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
                        reinterpret_cast<LPCSTR>(&ConvictionReload), &pin);
