@@ -19,7 +19,7 @@
 //                   0xBC42DA: [edi+24h] == 0 -> *[esp+20h] = 0, return 0.
 //   AgoraLog        Os::Log 0xC1239A entry hook; level getter 0xC1244F -> 0 (log everything).
 // Our call-site hooks call through the exe IAT at call time, so Conviction.Sync's sendto hook still sees
-// the traffic. Another LAN fix installed (scc::DoneByOther) -> networking hooks stay off.
+// the traffic.
 
 #define WIN32_LEAN_AND_MEAN
 #define SCC_LOG_LOCK
@@ -79,7 +79,6 @@ struct Config {
 };
 Config g_cfg;
 char g_dir[MAX_PATH], g_exeDir[MAX_PATH];
-volatile bool g_yield = false;  // a third-party LAN fix is active: pass everything through
 bool g_installed = false;
 
 void ReadConfig(bool startup) {
@@ -105,25 +104,6 @@ const char* Ip(DWORD ip, char* b) {  // network order
     a.s_addr = ip;
     inet_ntop(AF_INET, &a, b, 16);
     return b;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Other LAN fixes
-// ---------------------------------------------------------------------------------------------
-// Runtime check, at most every 2 s: another LAN fix loaded late or took over one of the exe's socket
-// imports (scc::LanNetworkTakenNow).
-bool Yielding() {
-    if (g_yield) return true;
-    static DWORD last = 0;
-    DWORD now = GetTickCount();
-    if (last && now - last < 2000) return false;
-    last = now;
-    const DWORD kSlots[] = {IAT_recvfrom, IAT_sendto, IAT_connect, IAT_bind, IAT_WSARecvFrom};
-    const char* who = scc::LanNetworkTakenNow(kSlots, 5);
-    if (!who) return false;
-    g_yield = true;
-    Log("%s took over the game's sockets: ConvictionLAN steps aside from now on. Remove one of the two LAN fixes.", who);
-    return true;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -346,7 +326,7 @@ ConnectFn g_realConnect;
 CloseFn g_realClose;
 
 int WSAAPI Hook_bind(SOCKET s, const sockaddr* name, int len) {
-    if (Yielding() || !name || len < (int)sizeof(sockaddr_in) || name->sa_family != AF_INET) return g_realBind(s, name, len);
+    if (!name || len < (int)sizeof(sockaddr_in) || name->sa_family != AF_INET) return g_realBind(s, name, len);
     const sockaddr_in* in = reinterpret_cast<const sockaddr_in*>(name);
     u_short port = ntohs(in->sin_port);
     if ((port != kLanPort && port != kGamePort) || !IsUdp(s)) return g_realBind(s, name, len);
@@ -486,7 +466,7 @@ bool EnsureServer() {
 }
 
 int WSAAPI Hook_connect(SOCKET s, const sockaddr* name, int len) {
-    if (!g_cfg.configServer || Yielding() || !name || len < (int)sizeof(sockaddr_in) || name->sa_family != AF_INET ||
+    if (!g_cfg.configServer || !name || len < (int)sizeof(sockaddr_in) || name->sa_family != AF_INET ||
         ntohs(reinterpret_cast<const sockaddr_in*>(name)->sin_port) != kConfigPort)
         return g_realConnect(s, name, len);
     char b[16];
@@ -514,7 +494,7 @@ int WSAAPI Hook_connect(SOCKET s, const sockaddr* name, int len) {
 // ---------------------------------------------------------------------------------------------
 int WSAAPI Hook_bcast(SOCKET s, const char* buf, int len, int flags, const sockaddr* to, int tolen) {
     SendToFn real = *reinterpret_cast<SendToFn*>(IAT_sendto);
-    if (!g_cfg.allAdapters || Yielding() || !to || tolen < (int)sizeof(sockaddr_in) || to->sa_family != AF_INET ||
+    if (!g_cfg.allAdapters || !to || tolen < (int)sizeof(sockaddr_in) || to->sa_family != AF_INET ||
         reinterpret_cast<const sockaddr_in*>(to)->sin_addr.s_addr != INADDR_BROADCAST || LanBound(s) > 0)
         return real(s, buf, len, flags, to, tolen);
     DWORD now = GetTickCount();
@@ -590,7 +570,7 @@ int WSAAPI Hook_recv(SOCKET s, char* buf, int len, int flags, sockaddr* from, in
     t_haveFrom = false;
     int r = real(s, buf, len, flags, from, fromlen);
     int err = WSAGetLastError();
-    if (r <= 0 || !from || !fromlen || *fromlen < (int)sizeof(sockaddr_in) || from->sa_family != AF_INET || Yielding()) {
+    if (r <= 0 || !from || !fromlen || *fromlen < (int)sizeof(sockaddr_in) || from->sa_family != AF_INET) {
         WSASetLastError(err);
         return r;
     }
@@ -642,7 +622,7 @@ void RewriteHost(BYTE* info, DWORD src) {
 
 bool __fastcall Hook_Deser(BYTE* info, void*, void* stream) {
     bool ok = reinterpret_cast<DeserFn>(FN_Deser)(info, stream);
-    if (ok && t_inRecv && t_haveFrom && g_cfg.fixHost && !Yielding()) {
+    if (ok && t_inRecv && t_haveFrom && g_cfg.fixHost) {
         DWORD src = t_from;
         if (src && src != INADDR_BROADCAST) RewriteHost(info, src);
     }
@@ -857,24 +837,15 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
                        reinterpret_cast<LPCSTR>(&ConvictionReload), &pin);
 
-    const char* other = scc::DoneByOther(scc::Job::LanNetwork);
-    if (other) {
-        Log("%s found: its LAN code is used; ConvictionLAN networking off. Remove one of the two LAN fixes.", other);
-    } else {
-        char why[96];
-        if (scc::SystemDetectionReplaced(why, sizeof(why)) == 1)
-            Log("systemdetection.dll is not the game's own (%s) but doesn't look like a LAN fix", why);
-    }
-    g_yield = other != nullptr;
+    char why[96];
+    if (scc::SystemDetectionReplaced(why, sizeof(why))) Log("systemdetection.dll is not the game's own (%s)", why);
 
     if (g_cfg.crashFixes) InstallCrashFixes();
-    if (!g_yield) {
-        g_srvReady = CreateEventA(nullptr, TRUE, FALSE, nullptr);
-        g_refreshEvent = CreateEventA(nullptr, FALSE, FALSE, nullptr);
-        if (g_cfg.agoraLog) InstallAgoraLog();
-        InstallNetwork();
-        if (HANDLE t = CreateThread(nullptr, 0, AdapterThread, nullptr, 0, nullptr)) CloseHandle(t);
-    }
+    g_srvReady = CreateEventA(nullptr, TRUE, FALSE, nullptr);
+    g_refreshEvent = CreateEventA(nullptr, FALSE, FALSE, nullptr);
+    if (g_cfg.agoraLog) InstallAgoraLog();
+    InstallNetwork();
+    if (HANDLE t = CreateThread(nullptr, 0, AdapterThread, nullptr, 0, nullptr)) CloseHandle(t);
     g_installed = true;
     return TRUE;
 }
