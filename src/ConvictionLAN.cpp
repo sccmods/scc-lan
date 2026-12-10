@@ -57,18 +57,18 @@ DWORD FN_OsLog = 0xC1239A, FN_LogLevel = 0xC1244F;
 constexpr u_short kConfigPort = 3074, kLanPort = 46000, kGamePort = 9103;
 
 void UseUbiAddresses() {
-    IAT_bind = 0xF29A70, IAT_connect = 0xF29AD0, IAT_recvfrom = 0xF29ABC, IAT_sendto = 0xF29AC0;
-    IAT_closesocket = 0xF29AE8, IAT_WSARecvFrom = 0xF29AB4;
-    VA_HostPush1 = 0xC13A42, VA_HostPush2 = 0xC13B2B, VA_HostStr = 0x1178248;
+    IAT_bind = scc::VA(0, 0xF29A70), IAT_connect = scc::VA(0, 0xF29AD0), IAT_recvfrom = scc::VA(0, 0xF29ABC), IAT_sendto = scc::VA(0, 0xF29AC0);
+    IAT_closesocket = scc::VA(0, 0xF29AE8), IAT_WSARecvFrom = scc::VA(0, 0xF29AB4);
+    VA_HostPush1 = scc::VA(0, 0xC13A42), VA_HostPush2 = scc::VA(0, 0xC13B2B), VA_HostStr = scc::VA(0, 0x1178248);
     SIG_HostPush1 = "68 48 82 17 01 8D 4D E0 E8 ? ? ? ? C7 45 ? ? ? ? ? E8";
     SIG_HostPush2 = "68 48 82 17 01 8B CE E8 ? ? ? ? 68 ? ? ? ? 8B CE E8 ? ? ? ? 8B C6";
-    VA_Recv = 0xE87EDD, VA_Bcast = 0xE87F71;
-    VA_RecvCall = 0xBFCC3B, FN_Recv = 0xBFC7E2;
-    VA_DeserCall = 0xBFBBF4, FN_Deser = 0xBFA21C;
-    VA_DSound = 0xB4F29E, VA_NullState = 0xBC491A;
-    FN_OsLog = 0xC1259D, FN_LogLevel = 0xC12652;
-    g_dsCont = 0xB4F2A4;
-    g_ncCont = 0xBC491F;
+    VA_Recv = scc::VA(0, 0xE87EDD), VA_Bcast = scc::VA(0, 0xE87F71);
+    VA_RecvCall = scc::VA(0, 0xBFCC3B), FN_Recv = scc::VA(0, 0xBFC7E2);
+    VA_DeserCall = scc::VA(0, 0xBFBBF4), FN_Deser = scc::VA(0, 0xBFA21C);
+    VA_DSound = scc::VA(0, 0xB4F29E), VA_NullState = scc::VA(0, 0xBC491A);
+    FN_OsLog = scc::VA(0, 0xC1259D), FN_LogLevel = scc::VA(0, 0xC12652);
+    g_dsCont = scc::VA(0, 0xB4F2A4);
+    g_ncCont = scc::VA(0, 0xBC491F);
 }
 
 struct Config {
@@ -678,6 +678,7 @@ bool PutJump(DWORD at, BYTE op, const void* to, int len) {
 
 // Replaces `call [IAT]` (FF 15 slot) at `at`.
 bool HookIatCall(DWORD at, DWORD slot, void* fn, const char* what) {
+    if (!at || !slot) { Log("%s: call or import is unmapped; not hooked", what); return false; }
     BYTE want[6] = {0xFF, 0x15};
     memcpy(want + 2, &slot, 4);
     if (memcmp(reinterpret_cast<void*>(at), want, 6) != 0) {
@@ -689,6 +690,7 @@ bool HookIatCall(DWORD at, DWORD slot, void* fn, const char* what) {
 
 // Replaces `call target` (E8 rel32) at `at`.
 bool HookRelCall(DWORD at, DWORD target, void* fn, const char* what) {
+    if (!at || !target) { Log("%s: call or target is unmapped; not hooked", what); return false; }
     BYTE* p = reinterpret_cast<BYTE*>(at);
     if (p[0] != 0xE8 || at + 5 + *reinterpret_cast<DWORD*>(p + 1) != target) {
         Log("%s: call at %08lX doesn't go to %08lX; not hooked", what, at, target);
@@ -832,7 +834,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         return TRUE;
     }
     Log("Game build: %s", scc::BuildName(build));
-    if (build == scc::BUILD_UBI2015) UseUbiAddresses();
+    if (scc::UbiLayout(build)) UseUbiAddresses();
     HMODULE pin;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
                        reinterpret_cast<LPCSTR>(&ConvictionReload), &pin);
